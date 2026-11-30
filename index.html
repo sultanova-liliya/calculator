@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор упущенной выручки</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:#17212B;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:32px;margin:0 0 6px}
+.sub{color:#1D8A83;font-size:20px;font-weight:bold;margin:0 0 24px}
+.card{background:#1f2d3a;border-radius:14px;padding:20px;margin-bottom:18px}
+label{display:block;font-weight:bold;font-size:16px;margin:0 0 6px}
+.f{margin-bottom:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input[type=text]{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:3px solid transparent;border-radius:12px;background:#FFF2D7;color:#17212B}
+input[type=text]:focus{outline:none;border-color:#1D8A83}
+input.bad{border-color:#e5604d}
+.err{color:#ff8a78;font-size:14px;min-height:6px;margin-top:4px}
+.hint{font-size:14px;color:#aebccb;margin:0 0 12px}
+input[type=range]{width:100%;height:32px;accent-color:#1D8A83;margin:0}
+.slab{font-size:14px;color:#aebccb;margin:0 0 4px}
+h2{font-size:21px;margin:0 0 12px}
+.box{background:#243746;border-radius:12px;padding:16px;min-width:0}
+.box small{display:block;color:#aebccb;font-size:15px}
+.box .v{font-size:26px;font-weight:bold;margin:4px 0;word-break:break-word}
+.main{background:#1D8A83;border-radius:14px;padding:22px;text-align:center;margin:14px 0 18px}
+.main small{display:block;font-size:16px;opacity:.92}
+.big{font-size:44px;font-weight:bold;margin:6px 0;word-break:break-word}
+.mid{font-size:20px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid #2e4152}
+th:first-child,td:first-child{text-align:left}
+th{color:#1D8A83;font-size:15px}
+.note{font-size:14px;color:#aebccb}
+.badge{text-align:right;font-size:14px;color:#aebccb;margin:0 0 10px}
+.badge b{color:#FFF2D7}
+.stop{text-align:center;padding:60px 16px;font-size:26px}
+.stop span{color:#1D8A83;font-weight:bold}
+@media(max-width:480px){h1{font-size:26px}.big{font-size:34px}input[type=text]{font-size:19px;padding:11px 10px}.box .v{font-size:21px}th,td{font-size:15px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="stop" class="stop" style="display:none">Доступ закончился, напишите в Telegram Лилии Султановой <span>@Sultanovaliliya</span></div>
+<div id="app">
+<div class="badge"><b>Бесплатный доступ к сервису доступен до 30.12.2026</b></div>
+<h1>Калькулятор упущенной выручки</h1>
+<p class="sub">Экспресс-оценка потенциала роста продаж</p>
+
+<div class="card">
+<div class="f">
+<label for="leads">Количество заявок в месяц</label>
+<input type="text" id="leads" inputmode="numeric" placeholder="например, 100" autocomplete="off">
+<div class="err" id="e-leads"></div>
+</div>
+
+<div class="grid2">
+<div class="f">
+<label for="conv">Текущая конверсия, %</label>
+<input type="text" id="conv" inputmode="decimal" placeholder="например, 15%" autocomplete="off">
+<div class="err" id="e-conv"></div>
+</div>
+<div class="f">
+<label for="newc">Новая целевая конверсия, %</label>
+<input type="text" id="newc" inputmode="decimal" placeholder="например, 20%" autocomplete="off">
+<div class="err" id="e-new"></div>
+</div>
+</div>
+<div class="hint">Конверсию считайте за один и тот же месяц: сколько оплат пришло в этом месяце, делите на число заявок за этот же месяц и умножаете на 100. Пример: 15 оплат и 100 заявок дают 15%.</div>
+
+<div class="f" style="margin-bottom:0">
+<label for="check">Средний чек, ₽</label>
+<input type="text" id="check" inputmode="decimal" placeholder="например, 50 000" autocomplete="off">
+<div class="err" id="e-check"></div>
+</div>
+</div>
+
+<div id="out" style="display:none">
+<h2>Ваш результат</h2>
+<div class="grid2">
+<div class="box"><small>Сейчас выручка / месяц</small><div class="v" id="r-now"></div><small id="s-now"></small></div>
+<div class="box"><small>При новой конверсии</small><div class="v" id="r-new"></div><small id="s-new"></small></div>
+</div>
+<div class="main">
+<small>Упущенная выручка за год</small>
+<div class="big" id="r-year"></div>
+<div class="mid">в месяц: <b id="r-month"></b></div>
+</div>
+<div class="card">
+<h2>Если поднять конверсию</h2>
+<table>
+<thead><tr><th>Рост</th><th>Получите дополнительно в месяц</th><th>Получите дополнительно за год</th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+<p class="note">Предполагается, что число заявок и средний чек остаются неизменными, а рост конверсии достигается за счёт улучшения продаж.</p>
+</div>
+<div class="card" id="empty" style="text-align:center;color:#aebccb">Заполните поля выше, и расчёт появится здесь автоматически.</div>
+</div>
+</div>
+
+<script>
+(function(){
+var END=new Date(2026,11,30,23,59,59,999);
+if(new Date()>END){
+  document.getElementById('app').style.display='none';
+  document.getElementById('stop').style.display='block';
+  return;
+}
+var $=function(i){return document.getElementById(i)};
+var touchedNew=false;
+
+function parse(s){
+  s=String(s).replace(/[\s\u00a0₽%]/g,'').replace(',','.');
+  if(s==='')return {empty:true};
+  if(!/^\d*\.?\d+$|^\d+\.$/.test(s))return {bad:true};
+  return {v:parseFloat(s)};
+}
+function fmt(n){
+  var neg=n<0, r=Math.round(Math.abs(n));
+  var s=String(r).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+  return (neg&&r!==0?'−':'')+s+'\u00a0₽';
+}
+function fmtPct(n){return String(Math.round(n*10)/10).replace('.',',')}
+function sales(n){
+  var r=Math.round(n*10)/10;
+  if(r%1!==0)return String(r).replace('.',',')+' продажи';
+  var m10=r%10,m100=r%100,w='продаж';
+  if(m10===1&&m100!==11)w='продажа';
+  else if(m10>=2&&m10<=4&&(m100<12||m100>14))w='продажи';
+  return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+' '+w;
+}
+function setErr(id,inp,msg){
+  $(id).textContent=msg||'';
+  $(inp).className=msg?'bad':'';
+}
+
+function calc(){
+  var L=parse($('leads').value), C=parse($('conv').value), K=parse($('check').value);
+  var ok=true;
+  setErr('e-leads','leads',''); setErr('e-conv','conv',''); setErr('e-check','check',''); setErr('e-new','newc','');
+
+  if(L.bad){setErr('e-leads','leads','Введите число цифрами'); ok=false;}
+  else if(L.empty) ok=false;
+  else if(L.v<=0){setErr('e-leads','leads','Должно быть больше нуля'); ok=false;}
+
+  if(C.bad){setErr('e-conv','conv','Введите число цифрами'); ok=false;}
+  else if(C.empty) ok=false;
+  else if(C.v>100){setErr('e-conv','conv','Не больше 100%'); ok=false;}
+  else if(C.v<=0){setErr('e-conv','conv','Больше нуля'); ok=false;}
+
+  if(K.bad){setErr('e-check','check','Введите число цифрами'); ok=false;}
+  else if(K.empty) ok=false;
+  else if(K.v<=0){setErr('e-check','check','Должно быть больше нуля'); ok=false;}
+
+  if(!ok){
+    $('out').style.display='none';
+    $('empty').style.display='block';
+    return;
+  }
+  var cur=C.v;
+  if(!touchedNew){$('newc').value=fmtPct(Math.min(100,cur+5))+'%';}
+  var N=parse($('newc').value), nv=cur;
+  if(N.bad){setErr('e-new','newc','Введите число цифрами');}
+  else if(N.empty){nv=cur;}
+  else if(N.v>100){$('newc').value='100%'; nv=100;}
+  else {nv=N.v;}
+
+  var now=L.v*cur/100*K.v, nw=L.v*nv/100*K.v, d=nw-now;
+  $('r-now').textContent=fmt(now);
+  $('s-now').textContent=sales(L.v*cur/100);
+  $('r-new').textContent=fmt(nw);
+  $('s-new').textContent=sales(L.v*nv/100);
+  $('r-month').textContent=fmt(d);
+  $('r-year').textContent=fmt(d*12);
+
+  var h='';
+  [1,2,3,5].forEach(function(p){
+    var eff=Math.min(p,100-cur), g=L.v*eff/100*K.v;
+    h+='<tr><td>+'+p+'%'+(eff<p?' (до 100%)':'')+'</td><td>'+fmt(g)+'</td><td><b>'+fmt(g*12)+'</b></td></tr>';
+  });
+  $('tbl').innerHTML=h;
+  $('out').style.display='block';
+  $('empty').style.display='none';
+}
+
+function pctFmt(el){
+  var raw=el.value, pos=el.selectionStart==null?raw.length:el.selectionStart;
+  var before=raw.slice(0,pos).replace(/[^\d.,]/g,'').length;
+  var v=raw.replace(/[^\d.,]/g,''), m=v.search(/[.,]/);
+  if(m>=0)v=v.slice(0,m+1)+v.slice(m+1).replace(/[.,]/g,'');
+  if(v===''){el.value='';return;}
+  el.value=v+'%';
+  var c=Math.min(before,v.length);
+  try{el.setSelectionRange(c,c)}catch(e){}
+}
+function guard(el){
+  var l=el.value.length;
+  if(l&&el.value.charAt(l-1)==='%'&&el.selectionStart===l&&el.selectionEnd===l){
+    try{el.setSelectionRange(l-1,l-1)}catch(e){}
+  }
+}
+['conv','newc'].forEach(function(i){
+  var el=$(i);
+  el.addEventListener('input',function(){pctFmt(el);if(i==='newc')touchedNew=true;calc();});
+  ['click','keydown'].forEach(function(ev){el.addEventListener(ev,function(){guard(el)})});
+  el.addEventListener('focus',function(){setTimeout(function(){guard(el)},0)});
+});
+['leads','check'].forEach(function(i){$(i).addEventListener('input',calc)});
+calc();
+})();
+</script>
+</body>
+</html>
